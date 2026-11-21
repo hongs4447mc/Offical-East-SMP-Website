@@ -7,6 +7,7 @@
 	const signInButton = document.querySelector('#admin-sign-in');
 	const signOutButton = document.querySelector('#admin-sign-out');
 	const roleLabel = document.querySelector('#admin-role-label');
+	const ownerUserId = config?.ownerUserId || '';
 	const roleNames = {
 		owner: 'Owner',
 		administrator: 'Administrator',
@@ -27,21 +28,26 @@
 		players: ['owner', 'administrator', 'moderator'],
 		moderation: ['owner', 'administrator', 'moderator'],
 		announcements: ['owner', 'administrator', 'announcement_manager'],
+		story: ['owner', 'administrator', 'announcement_manager'],
 		events: ['owner', 'administrator', 'event_manager'],
+		backups: ['owner', 'administrator'],
 		polls: ['owner', 'administrator'],
 		profiles: ['owner', 'administrator'],
-		staff: ['owner'],
+		staff: ['owner', 'administrator'],
 		audit: ['owner', 'administrator'],
 	};
 	const sectionLabels = {
 		players: ['Name', 'UUID', 'Notes', 'Added'],
 		moderation: ['Player', 'Action', 'Reason', 'Status', 'Expires', 'Created'],
 		announcements: ['Title', 'Status', 'Updated'],
+		'story-episodes': ['Episode', 'Title', 'Status', 'Updated'],
+		'story-moments': ['Moment', 'Linked event', 'Status', 'Date'],
 		events: ['Event', 'Category', 'Starts', 'Players', 'Status'],
+		backups: ['Backup', 'Type', 'Size', 'Records changed', 'Created by'],
 		'event-participants': ['Minecraft name', 'Added'],
 		polls: ['Question', 'Options', 'Status', 'Created'],
 		profiles: ['Player', 'Display name', 'Visibility', 'Bio'],
-		staff: ['User ID', 'Role', 'Assigned'],
+		staff: ['Staff name', 'Role', 'Assigned'],
 		audit: ['Time', 'Staff ID', 'Change', 'Record', 'Details'],
 	};
 	const rowsBySection = {};
@@ -56,9 +62,20 @@
 	};
 
 	const hasAnyRole = (roles = []) => roles.some((role) => currentRoles.includes(role));
+	const canAccessSection = (sectionName) => sectionName === 'backups'
+		? currentUser?.id === ownerUserId
+		: Boolean(sectionRoles[sectionName] && hasAnyRole(sectionRoles[sectionName]));
+	const roleRank = (role) => ({
+		owner: 100,
+		administrator: 80,
+		moderator: 60,
+		event_manager: 40,
+		announcement_manager: 40,
+	}[role] || 0);
+	const currentRoleRank = () => Math.max(0, ...currentRoles.map(roleRank));
 
 	const showSection = (sectionName) => {
-		if (!sectionRoles[sectionName] || !hasAnyRole(sectionRoles[sectionName])) {
+		if (!canAccessSection(sectionName)) {
 			return;
 		}
 
@@ -322,6 +339,90 @@
 		]);
 	};
 
+	const loadStory = async () => {
+		const [settingsRows, episodes, moments, events] = await Promise.all([
+			requireResult(await supabase.from('community_story_settings').select('*').limit(1)),
+			requireResult(await supabase.from('community_story_episodes').select('*').order('episode_number', {ascending: true})),
+			requireResult(await supabase.from('community_story_moments').select('*').order('moment_at', {ascending: true, nullsFirst: false})),
+			requireResult(await supabase.from('community_events').select('id,title').order('starts_at', {ascending: true})),
+		]);
+
+		if (settingsRows.length) {
+			setFormValues(document.querySelector('#story-settings-form'), settingsRows[0]);
+		}
+
+		const eventSelect = document.querySelector('#story-moment-form [name="event_id"]');
+		eventSelect.replaceChildren();
+		const emptyOption = document.createElement('option');
+		emptyOption.value = '';
+		emptyOption.textContent = 'No linked event';
+		eventSelect.append(emptyOption);
+		const eventNames = new Map();
+		events.forEach((event) => {
+			eventNames.set(event.id, event.title);
+			const option = document.createElement('option');
+			option.value = event.id;
+			option.textContent = event.title;
+			eventSelect.append(option);
+		});
+
+		rowsBySection['story-episodes'] = episodes;
+		renderTable('story-episodes-table', 'story-episodes', episodes.map((item) => ({
+			...item,
+			_display: [`Episode ${item.episode_number}`, item.title, item.published ? 'Published' : 'Draft', formatDate(item.updated_at)],
+		})), sectionLabels['story-episodes'], [
+			{name: 'edit', label: 'Edit'},
+			{name: 'toggle', label: 'Publish', when: (item) => !item.published},
+			{name: 'toggle', label: 'Unpublish', when: (item) => item.published},
+			{name: 'delete', label: 'Delete'},
+		]);
+
+		rowsBySection['story-moments'] = moments;
+		renderTable('story-moments-table', 'story-moments', moments.map((item) => ({
+			...item,
+			_display: [item.title, item.event_id ? eventNames.get(item.event_id) || 'Linked event unavailable' : 'No link', item.published ? 'Published' : 'Draft', formatDate(item.moment_at)],
+		})), sectionLabels['story-moments'], [
+			{name: 'edit', label: 'Edit'},
+			{name: 'toggle', label: 'Publish', when: (item) => !item.published},
+			{name: 'toggle', label: 'Unpublish', when: (item) => item.published},
+			{name: 'delete', label: 'Delete'},
+		]);
+	};
+
+	const loadBackups = async () => {
+		const [rows, staffRows] = await Promise.all([
+			requireResult(await supabase
+			.from('community_database_backups')
+			.select('id,label,backup_kind,change_summary,size_bytes,created_at,created_by,previous_backup_id,differences')
+			.order('created_at', {ascending: false})
+			.limit(500)),
+			requireResult(await supabase
+				.from('staff_roles')
+				.select('user_id,display_name')),
+		]);
+		const staffNames = new Map(staffRows.map((staff) => [staff.user_id, staff.display_name]));
+		const filter = document.querySelector('#backup-filter')?.value || 'all';
+		const filtered = rows.filter((item) => filter === 'all' || item.backup_kind === filter);
+		rowsBySection.backups = filtered;
+		renderTable('backups-table', 'backups', filtered.map((item) => ({
+			...item,
+			_differenceCount: (item.differences || []).reduce((total, difference) =>
+				total + Number(difference.added || 0) + Number(difference.removed || 0) + Number(difference.updated || 0), 0),
+			_display: [
+				item.label,
+				item.backup_kind === 'important' ? 'Admin panel change (full)' : item.backup_kind === 'manual' ? 'Manual backup' : 'Automatic (compact)',
+				item.size_bytes ? `${item.size_bytes < 1024 ? `${item.size_bytes} B` : `${Math.max(1, Math.round(item.size_bytes / 1024))} KB`}` : '—',
+				item.previous_backup_id
+					? `${item._differenceCount} record${item._differenceCount === 1 ? '' : 's'} changed`
+					: 'No earlier backup',
+				item.created_by ? staffNames.get(item.created_by) || item.created_by : 'Automatic',
+			],
+		})), sectionLabels.backups, [
+			{name: 'compare', label: 'Compare'},
+			{name: 'restore', label: 'Restore / reroll'},
+		]);
+	};
+
 	const loadEvents = async () => {
 		const rows = requireResult(await supabase
 			.from('community_events')
@@ -426,15 +527,30 @@
 	const loadStaff = async () => {
 		const roles = requireResult(await supabase
 			.from('staff_roles')
-			.select('user_id,role,assigned_at')
+			.select('user_id,role,display_name,assigned_at')
 			.order('assigned_at', {ascending: false}));
 		rowsBySection.staff = roles;
 		renderTable('staff-table', 'staff', roles.map((item) => ({
 			...item,
-			_display: [item.user_id, roleNames[item.role] || item.role, formatDate(item.assigned_at)],
+			_display: [
+				item.display_name || item.user_id,
+				roleNames[item.role] || item.role,
+				formatDate(item.assigned_at),
+			],
 		})), sectionLabels.staff, [
-			{name: 'change-role', label: 'Change role'},
-			{name: 'revoke', label: 'Revoke'},
+			{
+				name: 'change-role',
+				label: 'Change role',
+				when: (item) => item.user_id === ownerUserId
+					? item.user_id === currentUser.id
+					: currentRoleRank() >= roleRank(item.role),
+			},
+			{
+				name: 'revoke',
+				label: 'Revoke',
+				when: (item) => item.user_id !== ownerUserId
+					&& currentRoleRank() >= roleRank(item.role),
+			},
 		]);
 	};
 
@@ -508,7 +624,9 @@
 				case 'players': await loadPlayers(); break;
 				case 'moderation': await loadModeration(); break;
 				case 'announcements': await loadAnnouncements(); break;
+				case 'story': await loadStory(); break;
 				case 'events': await loadEvents(); break;
+				case 'backups': await loadBackups(); break;
 				case 'polls': await loadPolls(); break;
 				case 'profiles': await loadProfiles(); break;
 				case 'staff': await loadStaff(); break;
@@ -544,6 +662,72 @@
 			throw new Error('That record is no longer available. Reload the section and try again.');
 		}
 
+		if (action === 'compare' && section === 'backups') {
+			const panel = document.querySelector('#backup-diff');
+			const baseline = document.querySelector('#backup-diff-baseline');
+			const container = document.querySelector('#backup-diff-table');
+			document.querySelector('#backup-diff-title').textContent = `Comparison: ${record.label}`;
+			container.replaceChildren();
+			if (!record.previous_backup_id) {
+				baseline.textContent = 'This is the first available backup, so there is no earlier snapshot to compare.';
+			} else {
+				const previous = requireResult(await supabase
+					.from('community_database_backups')
+					.select('label,created_at')
+					.eq('id', record.previous_backup_id)
+					.maybeSingle());
+				baseline.textContent = previous
+					? `Compared with ${previous.label} (${formatDate(previous.created_at)}).`
+					: 'The previous snapshot is no longer retained.';
+				const differences = Array.isArray(record.differences) ? record.differences : [];
+				if (!differences.length) {
+					const empty = document.createElement('p');
+					empty.className = 'admin-empty';
+					empty.textContent = 'No differences were found between these snapshots.';
+					container.append(empty);
+				} else {
+					const table = document.createElement('table');
+					table.className = 'admin-table';
+					const head = document.createElement('thead');
+					const headRow = document.createElement('tr');
+					['Data', 'Added', 'Removed', 'Updated'].forEach((label) => {
+						const cell = document.createElement('th');
+						cell.scope = 'col';
+						cell.textContent = label;
+						headRow.append(cell);
+					});
+					head.append(headRow);
+					table.append(head);
+					const body = document.createElement('tbody');
+					differences.forEach((difference) => {
+						const row = document.createElement('tr');
+						const tableName = document.createElement('td');
+						tableName.textContent = String(difference.table || 'Unknown').replaceAll('_', ' ');
+						row.append(tableName);
+						['added', 'removed', 'updated'].forEach((key) => {
+							const cell = document.createElement('td');
+							cell.textContent = String(Number(difference[key]) || 0);
+							row.append(cell);
+						});
+						body.append(row);
+					});
+					table.append(body);
+					container.append(table);
+				}
+			}
+			panel.hidden = false;
+			panel.scrollIntoView({behavior: 'smooth', block: 'center'});
+			return;
+		}
+
+		if (action === 'restore' && section === 'backups') {
+			await confirmAction(`Restore this database snapshot? It will replace community data with the backup from ${formatDate(record.created_at)}. This cannot be undone unless another snapshot is available.`);
+			requireResult(await supabase.rpc('restore_community_database_backup', {p_backup_id: record.id}));
+			setStatus('Database snapshot restored.', 'success');
+			await loadSection('backups');
+			return;
+		}
+
 		if (action === 'participants' && section === 'events') {
 			currentParticipantEventId = record.id;
 			document.querySelector('#event-participant-title').textContent = `Participants — ${record.title}`;
@@ -558,6 +742,7 @@
 			const form = document.querySelector('#staff-form');
 			form.elements.namedItem('user_id').value = record.user_id;
 			form.elements.namedItem('user_id').readOnly = true;
+			form.elements.namedItem('display_name').value = record.display_name || '';
 			form.elements.namedItem('role').value = record.role;
 			form.dataset.changeFromRole = record.role;
 			const mode = document.querySelector('#staff-form-mode');
@@ -573,6 +758,8 @@
 			const formId = {
 				players: 'player-form',
 				announcements: 'announcement-form',
+				'story-episodes': 'story-episode-form',
+				'story-moments': 'story-moment-form',
 				events: 'event-form',
 				profiles: 'profile-form',
 			}[section];
@@ -591,11 +778,15 @@
 		if (action === 'toggle') {
 			const update = section === 'announcements'
 				? {published: !record.published, published_at: record.published ? null : new Date().toISOString()}
-				: section === 'events'
-					? {published: !record.published}
+				: section === 'events' || section === 'story-episodes' || section === 'story-moments'
+					? section === 'story-episodes' || section === 'story-moments'
+						? {published: !record.published, published_at: record.published ? null : new Date().toISOString()}
+						: {published: !record.published}
 					: {is_open: !record.is_open};
 			const table = {
 				announcements: 'community_announcements',
+				'story-episodes': 'community_story_episodes',
+				'story-moments': 'community_story_moments',
 				events: 'community_events',
 				polls: 'community_polls',
 			}[section];
@@ -611,6 +802,8 @@
 				players: 'community_players',
 				moderation: 'moderation_cases',
 				announcements: 'community_announcements',
+				'story-episodes': 'community_story_episodes',
+				'story-moments': 'community_story_moments',
 				events: 'community_events',
 				'event-participants': 'community_event_participants',
 				polls: 'community_polls',
@@ -629,6 +822,8 @@
 		setStatus('Changes saved.', 'success');
 		if (section === 'event-participants') {
 			await loadSection('events');
+		} else if (section === 'story-episodes' || section === 'story-moments') {
+			await loadStory();
 		} else {
 			await loadSection(section);
 		}
@@ -674,6 +869,69 @@
 				published_at: published ? new Date().toISOString() : null,
 			}, currentUser.id);
 		}, 'announcements');
+
+		runForm('story-settings-form', async (record) => {
+			const payload = {
+				intro_title: record.intro_title.trim(),
+				intro_text: record.intro_text.trim(),
+				status_title: record.status_title.trim(),
+				status_text: record.status_text.trim(),
+				updated_by: currentUser.id,
+				updated_at: new Date().toISOString(),
+			};
+			if (record.id) {
+				requireResult(await supabase.from('community_story_settings').update(payload).eq('id', record.id));
+			} else {
+				requireResult(await supabase.from('community_story_settings').insert(payload).select('id').single());
+			}
+		}, 'story');
+
+		runForm('story-episode-form', async (record) => {
+			const videoUrl = record.video_url.trim();
+			try {
+				if (!['http:', 'https:'].includes(new URL(videoUrl).protocol)) {
+					throw new Error();
+				}
+			} catch {
+				throw new Error('The episode video link must use HTTP or HTTPS.');
+			}
+			const episodeNumber = Number(record.episode_number);
+			if (!Number.isInteger(episodeNumber) || episodeNumber < 1) {
+				throw new Error('Episode number must be a whole number greater than zero.');
+			}
+			const published = Boolean(record.published);
+			await saveRecord('community_story_episodes', {
+				...record,
+				episode_number: episodeNumber,
+				title: record.title.trim(),
+				description: record.description.trim(),
+				video_url: videoUrl,
+				sort_order: episodeNumber,
+				published,
+				published_at: published ? new Date().toISOString() : null,
+			}, currentUser.id);
+		}, 'story');
+
+		runForm('story-moment-form', async (record) => {
+			const published = Boolean(record.published);
+			await saveRecord('community_story_moments', {
+				...record,
+				title: record.title.trim(),
+				description: record.description.trim(),
+				event_id: record.event_id || null,
+				moment_at: dateInputToIso(record.moment_at),
+				published,
+				published_at: published ? new Date().toISOString() : null,
+			}, currentUser.id);
+		}, 'story');
+
+		runForm('backup-form', async (record) => {
+			requireResult(await supabase.rpc('create_community_database_backup', {
+				p_label: record.label.trim() || 'Manual database backup',
+				p_backup_kind: 'manual',
+				p_change_summary: '',
+			}));
+		}, 'backups');
 
 		runForm('event-form', async (record) => {
 			const startsAt = dateInputToIso(record.starts_at);
@@ -773,20 +1031,35 @@
 			const form = document.querySelector('#staff-form');
 			const oldRole = form.dataset.changeFromRole;
 			const userId = record.user_id.trim();
+			if (userId === currentUser.id && userId !== ownerUserId) {
+				throw new Error('You cannot change your own staff role.');
+			}
+			if (roleRank(record.role) >= currentRoleRank() && currentRoleRank() < roleRank('owner')) {
+				throw new Error('You can only assign a role lower than your own.');
+			}
 			if (oldRole) {
 				if (oldRole === record.role) {
-					throw new Error('Choose a different role to make this change.');
+					if (!record.display_name.trim()) {
+						throw new Error('Enter a staff display name.');
+					}
+					requireResult(await supabase.from('staff_roles')
+						.update({display_name: record.display_name.trim(), assigned_by: currentUser.id})
+						.eq('user_id', userId)
+						.eq('role', oldRole));
+					return;
 				}
 				requireResult(await supabase.rpc('change_staff_role', {
 					p_user_id: userId,
 					p_old_role: oldRole,
 					p_new_role: record.role,
+					p_display_name: record.display_name.trim(),
 				}));
 				return;
 			}
 			requireResult(await supabase.rpc('assign_staff_role', {
 				p_user_id: userId,
 				p_role: record.role,
+				p_display_name: record.display_name.trim(),
 			}));
 		}, 'staff');
 		document.querySelector('#staff-form-cancel').addEventListener('click', () => {
@@ -799,8 +1072,15 @@
 	const populateDashboard = async () => {
 		const buttons = [...document.querySelectorAll('#admin-tabs [data-panel]')];
 		buttons.forEach((button) => {
-			button.hidden = !hasAnyRole(sectionRoles[button.dataset.panel]);
+			button.hidden = !canAccessSection(button.dataset.panel);
 		});
+		const roleSelect = document.querySelector('#staff-form [name="role"]');
+		if (roleSelect) {
+			const rank = currentRoleRank();
+			[...roleSelect.options].forEach((option) => {
+				option.hidden = roleRank(option.value) >= rank && rank < roleRank('owner');
+			});
+		}
 		roleLabel.textContent = currentRoles.map((role) => roleNames[role] || role).join(' · ');
 		dashboard.hidden = false;
 		signedOutPanel.hidden = true;
@@ -857,7 +1137,13 @@
 		}
 
 		supabase = window.supabase.createClient(config.supabaseUrl, config.publishableKey, {
-			auth: {flowType: 'pkce'},
+			auth: {
+				flowType: 'pkce',
+				persistSession: true,
+				autoRefreshToken: true,
+				detectSessionInUrl: true,
+				storage: window.localStorage,
+			},
 		});
 		bindForms();
 		document.querySelector('#admin-tabs').addEventListener('click', (event) => {
@@ -865,6 +1151,9 @@
 			if (button) {
 				showSection(button.dataset.panel);
 			}
+		});
+		document.querySelector('#backup-filter')?.addEventListener('change', () => {
+			void loadBackups();
 		});
 		document.querySelector('.admin-workspace').addEventListener('click', async (event) => {
 			const button = event.target.closest('button[data-action]');

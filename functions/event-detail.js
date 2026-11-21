@@ -141,6 +141,44 @@
 		}, 1000);
 	};
 
+	const loadStoryMoments = async (eventId) => {
+		const url = new URL('/rest/v1/community_story_moments', config.supabaseUrl);
+		url.search = new URLSearchParams({
+			select: 'id,title,description,moment_at',
+			event_id: `eq.${eventId}`,
+			published: 'eq.true',
+			order: 'moment_at.asc.nullslast',
+		});
+		const response = await fetch(url, {
+			headers: {
+				apikey: config.publishableKey,
+				Authorization: `Bearer ${config.publishableKey}`,
+			},
+		});
+		const moments = await response.json();
+		if (!response.ok) {
+			throw new Error(moments.message || 'Story moments could not be loaded.');
+		}
+		if (!Array.isArray(moments) || moments.length === 0) {
+			return;
+		}
+		const container = document.querySelector('#event-story-moments');
+		moments.forEach((moment) => {
+			const item = document.createElement('article');
+			const title = document.createElement('h3');
+			title.textContent = moment.title;
+			item.append(title);
+			if (moment.description) {
+				const description = document.createElement('p');
+				description.className = 'event-long-text';
+				description.textContent = moment.description;
+				item.append(description);
+			}
+			container.append(item);
+		});
+		document.querySelector('#event-story-section').hidden = false;
+	};
+
 	const loadEvent = async () => {
 		const eventId = new URLSearchParams(window.location.search).get('id');
 		if (!eventId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(eventId)) {
@@ -176,6 +214,7 @@
 			return;
 		}
 		renderEvent(result[0]);
+		await loadStoryMoments(eventId);
 	};
 
 	loadEvent().catch((error) => {

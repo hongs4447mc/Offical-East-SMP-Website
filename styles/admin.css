@@ -208,6 +208,60 @@ body.admin-page {
 	letter-spacing: -0.04em;
 }
 
+.story-admin-subheading {
+	margin-top: 28px;
+	padding-top: 22px;
+	border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.backup-diff-panel {
+	margin-top: 20px;
+}
+
+.backup-diff-panel h3 {
+	margin: 0 0 10px;
+	font-size: 18px;
+}
+
+.admin-backup-filter {
+	display: grid;
+	width: min(100%, 440px);
+	gap: 8px;
+	margin: 0 0 16px;
+	color: #d7deeb;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.admin-backup-filter select {
+	width: 100%;
+	min-height: 44px;
+	padding: 10px 38px 10px 13px;
+	border: 1px solid rgba(0, 207, 255, 0.3);
+	border-radius: 10px;
+	outline: none;
+	background: linear-gradient(145deg, rgba(0, 207, 255, 0.08), rgba(8, 11, 20, 0.92));
+	color: var(--text);
+	font: inherit;
+	font-size: 13px;
+	cursor: pointer;
+	transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.admin-backup-filter select:hover {
+	border-color: rgba(0, 207, 255, 0.65);
+}
+
+.admin-backup-filter select:focus-visible {
+	border-color: var(--accent);
+	box-shadow: 0 0 0 3px rgba(0, 207, 255, 0.14);
+}
+
+.admin-backup-filter select option {
+	background: #101725;
+	color: var(--text);
+}
+
 #admin-role-label {
 	color: var(--muted);
 	font-size: 11px;
