@@ -134,7 +134,7 @@ function loadHTMLFile() {
 		});
 }
 
-// Function to load and display PDF files
+// Function to load and display PDF files with better error handling
 function loadPDFFile() {
 	const selectedFile = pdfFileSelect.value;
 	
@@ -143,10 +143,8 @@ function loadPDFFile() {
 		return;
 	}
 	
-	// Create the URL for the selected file (relative to the current directory)
-	const fileUrl = selectedFile;
-	
-	fetch(fileUrl)
+	// Try loading the PDF using fetch for better browser compatibility
+	fetch(selectedFile)
 		.then(response => {
 			if (!response.ok) {
 				throw new Error(`HTTP error! status: ${response.status}`);
@@ -154,21 +152,32 @@ function loadPDFFile() {
 			return response.blob();
 		})
 		.then(blob => {
-			// Display PDF using embedded viewer or fallback
+			// Create object URL for the blob
+			const objectUrl = URL.createObjectURL(blob);
+			
+			// Display PDF using embedded viewer
 			pdfContent.innerHTML = `
 				<div class="pdf-info">
 					<h4>PDF File: ${selectedFile}</h4>
 					<p>Currently showing PDF as embedded content:</p>
-					<embed src="${fileUrl}" type="application/pdf" width="100%" height="600px" />
+					<embed src="${objectUrl}" type="application/pdf" width="100%" height="600px" />
 				</div>
 			`;
+			
+			// Clean up object URL after a delay to prevent memory leaks
+			setTimeout(() => {
+				URL.revokeObjectURL(objectUrl);
+			}, 30000);
 		})
 		.catch(error => {
 			console.error('Error loading PDF file:', error);
+			// Fallback to showing a download link if embedding fails
 			pdfContent.innerHTML = `
 				<div class="error-message">
 					<h4>Error Loading PDF File</h4>
-					<p>Could not load ${selectedFile}: ${error.message}</p>
+					<p>Could not display ${selectedFile}: ${error.message}</p>
+					<p><strong>Fallback:</strong> You can download the file directly:</p>
+					<a href="${selectedFile}" target="_blank" class="button button-secondary">Download PDF</a>
 				</div>
 			`;
 		});

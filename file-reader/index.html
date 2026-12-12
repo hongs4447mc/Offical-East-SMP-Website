@@ -1,129 +1,168 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<meta name="theme-color" content="#080B14">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>File Reader - East SMP</title>
+	<link rel="stylesheet" href="style.css">
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-	<link rel="stylesheet" href="style.css">
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 	<header class="site-header">
-		<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
-			<span class="sr-only">Toggle navigation</span>
+		<div class="menu-toggle" aria-expanded="false" aria-label="Toggle navigation">
 			<span></span>
 			<span></span>
 			<span></span>
-		</button>
-
-		<a class="brand" href="#" aria-label="File Reader home">
-			<span class="brand-mark" aria-hidden="true">F</span>
-			<span>FILE <span class="brand-light">READER</span></span>
-		</a>
-
-		<nav class="site-nav" id="site-nav" aria-label="Main navigation">
-			<a href="#home">Home</a>
-			<a href="#html-files">HTML Files</a>
-			<a href="#pdf-files">PDF Files</a>
-			<a href="#about">About</a>
+			<span></span>
+		</div>
+		<div class="brand">
+			<span class="brand-mark">ESS</span> 
+			<span class="brand-light">File Reader</span>
+		</div>
+		<nav class="site-nav">
+			<a href="#html-section">HTML Files</a>
+			<a href="#pdf-section">PDF Files</a>
+			<a href="#about-section">About</a>
 		</nav>
 	</header>
 
-	<main>
-		<section class="hero" id="home">
-			<div class="hero-copy">
-				<h1>File <span>Reader</span></h1>
-				<p class="hero-description">
-					Read and display HTML and PDF files from the East SMP project.
-				</p>
-				<div class="hero-actions">
-					<a class="button button-primary" href="#html-files">
-						View HTML Files <span aria-hidden="true">↗</span>
-					</a>
-					<a class="text-link" href="#pdf-files">View PDF Files <span aria-hidden="true">↓</span></a>
-				</div>
+	<section class="hero">
+		<div class="hero-content">
+			<h1>East SMP <span>File Reader</span></h1>
+			<p class="hero-description">A standalone application to read and display HTML and PDF files from the East-SMP project directory.</p>
+			<div class="hero-actions">
+				<a href="#html-section" class="button button-primary">View HTML Files</a>
+				<a href="#pdf-section" class="button button-secondary">View PDF Files</a>
 			</div>
-		</section>
+		</div>
+	</section>
 
-		<section class="content-section" id="html-files">
+	<main class="content-section">
+		<section id="html-section" class="section-content">
 			<div class="section-heading">
-				<h2>HTML Files</h2>
-				<p>View HTML files from the East SMP project</p>
+				<h2>HTML File Reader</h2>
+				<p>Read and display HTML files from the East-SMP project</p>
 			</div>
 			
 			<div class="file-selector">
-				<label for="html-file-select">Select an HTML file:</label>
+				<label for="html-file-select">Select an HTML file to view:</label>
 				<select id="html-file-select">
 					<option value="">-- Select a file --</option>
-					<option value="src/index.html">Home Page</option>
-					<option value="src/story.html">Story</option>
-					<option value="src/map.html">Map</option>
-					<option value="src/roles.html">Roles</option>
-					<option value="src/applications.html">Applications</option>
-					<option value="src/announcements.html">Announcements</option>
-					<option value="src/events.html">Events</option>
-					<option value="src/voting.html">Voting</option>
-					<option value="src/update.html">Updates</option>
-					<option value="src/admin.html">Admin</option>
+					<option value="../src/index.html">index.html</option>
+					<option value="../src/story.html">story.html</option>
+					<option value="../src/update.html">update.html</option>
+					<option value="../src/roles.html">roles.html</option>
+					<option value="../src/applications.html">applications.html</option>
+					<option value="../src/announcements.html">announcements.html</option>
+					<option value="../src/voting.html">voting.html</option>
+					<option value="../src/admin.html">admin.html</option>
+					<option value="../src/map.html">map.html</option>
+					<option value="../src/events.html">events.html</option>
+					<option value="../src/event.html">event.html</option>
 				</select>
-				<button id="view-html-btn" class="button button-secondary">View File</button>
+				<button id="view-html-btn" class="button button-primary">View File</button>
 			</div>
-
-			<div id="html-content-display" class="content-display">
-				<h3>File Content Preview</h3>
-				<div id="html-content"></div>
+			
+			<div id="html-content" class="content-display">
+				<h3>HTML Content Preview</h3>
+				<p>Select an HTML file and click "View File" to display its content here.</p>
 			</div>
 		</section>
 
-		<section class="content-section" id="pdf-files">
+		<section id="pdf-section" class="section-content">
 			<div class="section-heading">
-				<h2>PDF Files</h2>
-				<p>View PDF documents from the East SMP project</p>
+				<h2>PDF File Reader</h2>
+				<p>Read and display PDF documents including ESS-rules.pdf</p>
 			</div>
 			
 			<div class="file-selector">
-				<label for="pdf-file-select">Select a PDF file:</label>
+				<label for="pdf-file-select">Select a PDF file to view:</label>
 				<select id="pdf-file-select">
 					<option value="">-- Select a file --</option>
-					<option value="assets/ESS-rules.pdf">ESS Rules</option>
+					<option value="../assets/ESS-rules.pdf">ESS-rules.pdf</option>
 				</select>
-				<button id="view-pdf-btn" class="button button-secondary">View PDF</button>
+				<button id="view-pdf-btn" class="button button-primary">View PDF</button>
 			</div>
-
-			<div id="pdf-content-display" class="content-display">
+			
+			<div id="pdf-content" class="content-display">
 				<h3>PDF Content Preview</h3>
-				<div id="pdf-content"></div>
+				<p>Select a PDF file and click "View PDF" to display its content here.</p>
 			</div>
 		</section>
 
-		<section class="content-section" id="about">
+		<section id="about-section" class="section-content">
 			<div class="section-heading">
-				<h2>About This Reader</h2>
-				<p>Information about this file reader application</p>
+				<h2>About This Application</h2>
+				<p>Information about the File Reader tool</p>
 			</div>
 			
 			<div class="about-content">
-				<p>This standalone file reader application can read and display HTML and PDF files from the East SMP project directory.</p>
-				<p>It's designed to work independently without any cloud dependencies, maintaining local data sovereignty while providing a clean interface for viewing project files.</p>
-				<p>Features:</p>
+				<h3>East SMP File Reader</h3>
+				<p>This standalone application can read and display HTML and PDF files from the East-SMP project directory.</p>
+				
+				<h4>Features</h4>
 				<ul>
-					<li>View HTML files from the East SMP project</li>
+					<li>Read and display HTML files from the East-SMP project (index.html, story.html, etc.)</li>
 					<li>View PDF documents including ESS-rules.pdf</li>
 					<li>Local-first operation with no cloud dependencies</li>
 					<li>Clean, consistent design matching East SMP aesthetics</li>
+					<li>Responsive design that works on all devices</li>
+				</ul>
+				
+				<h4>Usage</h4>
+				<ol>
+					<li>Select an HTML file from the dropdown menu</li>
+					<li>Click "View File" to display the content</li>
+					<li>For PDF files, select a PDF and click "View PDF"</li>
+				</ol>
+				
+				<h4>Design System</h4>
+				<p>This application follows the East SMP design system with:</p>
+				<ul>
+					<li>Dark theme with blue accents (#00cfff)</li>
+					<li>Glassmorphism effects</li>
+					<li>Responsive layout</li>
+					<li>Smooth animations and transitions</li>
+					<li>Clean typography using Inter font</li>
+				</ul>
+				
+				<h4>Local Operation</h4>
+				<p>The application operates completely locally without any cloud dependencies:</p>
+				<ul>
+					<li>All files are loaded from the local filesystem</li>
+					<li>No external API calls or network requests</li>
+					<li>No cookies or tracking</li>
+					<li>Full data sovereignty</li>
+				</ul>
+				
+				<h4>Browser Compatibility</h4>
+				<p>The application works in modern browsers that support:</p>
+				<ul>
+					<li>Fetch API</li>
+					<li>FileReader API</li>
+					<li>Modern CSS features (flexbox, grid, custom properties)</li>
+					<li>Embedded PDF display</li>
+				</ul>
+				
+				<h4>Limitations</h4>
+				<ul>
+					<li>HTML content is displayed as-is with basic styling</li>
+					<li>PDF viewing relies on browser embedding capabilities</li>
+					<li>No advanced PDF features (annotations, search, etc.)</li>
+					<li>File paths are relative to the application directory</li>
 				</ul>
 			</div>
 		</section>
 	</main>
 
 	<footer class="site-footer">
-		<p>File Reader <span id="website-version">v1.0</span> <span class="footer-divider">·</span> Created for East SMP</p>
-		<p>© <span id="copyright-year">2026</span> East SMP. All rights reserved.</p>
+		<p>East SMP File Reader &copy; <span id="copyright-year"></span></p>
+		<p>This is a local application with no cloud dependencies.</p>
+		<p>Files are loaded directly from your filesystem.</p>
 	</footer>
 
-	<script src="script.js" defer></script>
+	<script src="script.js"></script>
 </body>
 </html>
