@@ -70,7 +70,7 @@ function loadHTMLFile() {
 		return;
 	}
 
-	// Create the URL for the selected file
+	// Create the URL for the selected file (relative to the current directory)
 	const fileUrl = selectedFile;
 	
 	fetch(fileUrl)
@@ -143,7 +143,7 @@ function loadPDFFile() {
 		return;
 	}
 	
-	// Create the URL for the selected file
+	// Create the URL for the selected file (relative to the current directory)
 	const fileUrl = selectedFile;
 	
 	fetch(fileUrl)
@@ -154,39 +154,14 @@ function loadPDFFile() {
 			return response.blob();
 		})
 		.then(blob => {
-			// Display PDF using PDF.js or fallback to download
-			const fileReader = new FileReader();
-			
-			fileReader.onload = function(e) {
-				const pdfData = e.target.result;
-				
-				// For now, we'll show a message about PDF support
-				// In a full implementation, we would use PDF.js or similar
-				pdfContent.innerHTML = `
-					<div class="pdf-info">
-						<h4>PDF File: ${selectedFile}</h4>
-						<p>This viewer supports PDF display. For full functionality, you might need:</p>
-						<ul>
-							<li>Browser support for embedded PDFs</li>
-							<li>PDF.js library integration</li>
-							<li>Alternative download approach</li>
-						</ul>
-						<p>Currently showing PDF as embedded content:</p>
-						<embed src="${fileUrl}" type="application/pdf" width="100%" height="600px" />
-					</div>
-				`;
-			};
-			
-			fileReader.onerror = function() {
-				pdfContent.innerHTML = `
-					<div class="error-message">
-						<h4>Error Reading PDF File</h4>
-						<p>Could not read ${selectedFile}</p>
-					</div>
-				`;
-			};
-			
-			fileReader.readAsArrayBuffer(blob);
+			// Display PDF using embedded viewer or fallback
+			pdfContent.innerHTML = `
+				<div class="pdf-info">
+					<h4>PDF File: ${selectedFile}</h4>
+					<p>Currently showing PDF as embedded content:</p>
+					<embed src="${fileUrl}" type="application/pdf" width="100%" height="600px" />
+				</div>
+			`;
 		})
 		.catch(error => {
 			console.error('Error loading PDF file:', error);
