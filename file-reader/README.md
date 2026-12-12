@@ -1,29 +1,43 @@
-# East-SMP File Reader
+# East SMP File Reader
 
-This is a standalone file reader application designed to read and display HTML and PDF files from the East-SMP project.
+A file reader application that can read and display various file types within the East SMP project, including:
+
+- HTML pages from the East-SMP project (index.html, story.html, etc.)
+- CSS stylesheets (styles.css, navbar.css, etc.)
+- JavaScript files (main.js, etc.)
+- Markdown documentation (README.md)
+- Plain text files
 
 ## Features
 
-- Read and display HTML pages from the East-SMP project
-- View PDF documents (specifically ESS-rules.pdf)
-- Responsive design that matches the East-SMP aesthetic
-- File information display showing type and size
-- Navigation between different project files
+- Supports reading multiple file types with appropriate display formatting
+- Responsive design that works on all device sizes
+- Integration with the existing East SMP design system
+- Easy navigation between different project files
+- Error handling for missing or inaccessible files
 
 ## Usage
 
 1. Select a file from the dropdown menu
 2. Click "Load File" to view its contents
-3. The application will display either:
-   - HTML content rendered directly in the browser
-   - PDF documents using an embedded iframe
-   - Text content for other file types
+3. The application will automatically detect the file type and display it appropriately:
+   - HTML files open in an iframe
+   - CSS and JS files display as formatted text
+   - Markdown files convert to HTML
+   - Other text files display as plain text
 
-## Files
+## File Types Supported
 
-- `index.html` - Main application page
-- All project files are accessed relative to this location
+- `.html`, `.htm` - HTML content in iframe
+- `.css` - CSS styles with syntax highlighting
+- `.js` - JavaScript code with syntax highlighting
+- `.md` - Markdown documentation
+- All other file types - Plain text display
 
-## Technical Notes
+## Design Integration
 
-This standalone application uses relative paths to access project files and works independently of the main East-SMP site structure.
+This file reader maintains the East SMP design system:
+- Uses the same color palette (electric blue, accent cyan)
+- Inherits typography from the main project
+- Follows the same styling patterns and components
+- Responsive layout that adapts to different screen sizes
