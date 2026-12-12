@@ -1,6 +1,6 @@
-# File Reader - East SMP
+# East SMP File Reader
 
-A standalone file reader application that can read and display HTML and PDF files from the East-SMP project directory.
+A standalone application to read and display HTML and PDF files from the East-SMP project directory.
 
 ## Features
 
@@ -12,16 +12,9 @@ A standalone file reader application that can read and display HTML and PDF file
 
 ## Usage
 
-1. Open `index.html` in a web browser
-2. Select an HTML file from the dropdown menu
-3. Click "View File" to display the content
-4. For PDF files, select a PDF and click "View PDF"
-
-## Files Included
-
-- `index.html` - Main application page
-- `style.css` - Styling for the application
-- `script.js` - JavaScript functionality
+1. Select an HTML file from the dropdown menu
+2. Click "View File" to display the content
+3. For PDF files, select a PDF and click "View PDF"
 
 ## Design System
 
@@ -55,15 +48,23 @@ The application works in modern browsers that support:
 - No advanced PDF features (annotations, search, etc.)
 - File paths are relative to the application directory
 
-## Development
+## File Structure
 
-To extend this application:
-1. Add more file types to the dropdown menus
-2. Implement more sophisticated HTML parsing and display
-3. Add PDF.js integration for full PDF functionality
-4. Include additional styling options
-5. Add file upload capabilities for custom files
+```
+file-reader/
+├── index.html          # Main application page
+├── style.css           # Application styles
+├── script.js           # Application logic
+└── README.md           # This file
+```
 
-## License
+## Development Notes
 
-This project is part of the East SMP ecosystem and follows the same licensing as the main project.
+This is a standalone application that can be run directly from the file system. It uses relative paths to access files in the parent East-SMP project structure.
+
+To run:
+1. Open `index.html` in a web browser
+2. Select files from the dropdown menus
+3. Click "View File" or "View PDF" to display content
+
+The application assumes it's running from within the `file-reader/` directory and accesses parent directories for files.
