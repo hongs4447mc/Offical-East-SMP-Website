@@ -1,6 +1,6 @@
 body.update-page {
 	background:
-		radial-gradient(ellipse at 50% -12%, rgba(0, 20, 204, 0.38), transparent 55%),
+		radial-gradient(ellipse at 50% -12%, rgba(22, 139, 255, 0.38), transparent 55%),
 		var(--background);
 }
 
@@ -13,7 +13,7 @@ body.update-page {
 	margin-bottom: 12px;
 	font-family: var(--font-display);
 	font-size: clamp(38px, 5.5vw, 56px);
-	font-weight: 700;
+	font-weight: 800;
 	letter-spacing: -0.05em;
 }
 
@@ -25,7 +25,7 @@ body.update-page {
 
 .update-title .update-meta {
 	margin: 10px 0 0;
-	color: #cbd4e4;
+	color: #c3dcf5;
 	line-height: 1.8;
 }
 
@@ -39,13 +39,13 @@ body.update-page {
 
 .update-entry {
 	padding: 24px 30px 30px;
-	border: 1px solid rgba(255, 255, 255, 0.1);
+	border: 1px solid var(--line);
 	border-radius: 18px;
 	background:
-		radial-gradient(ellipse at 50% 0, rgba(0, 207, 255, 0.08), transparent 56%),
+		radial-gradient(ellipse at 50% 0, rgba(57, 197, 255, 0.08), transparent 56%),
 		linear-gradient(145deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015)),
-		rgba(12, 17, 31, 0.72);
-	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 14px 36px rgba(0, 0, 0, 0.14);
+		rgba(11, 37, 72, 0.72);
+	box-shadow: var(--shadow);
 	text-align: center;
 }
 
@@ -54,14 +54,14 @@ body.update-page {
 	padding-bottom: 14px;
 	border-bottom: 1px solid rgba(255, 255, 255, 0.22);
 	font-size: clamp(19px, 3vw, 24px);
-	font-weight: 700;
+	font-weight: 800;
 	letter-spacing: -0.02em;
 }
 
 .update-summary {
 	margin: 0 auto 10px;
 	max-width: 920px;
-	color: #cbd4e4;
+	color: #c3dcf5;
 	line-height: 1.7;
 }
 
@@ -108,7 +108,7 @@ body.update-page {
 .change-list {
 	margin: 0;
 	padding: 0;
-	color: #d1d8e5;
+	color: #d5ebff;
 	line-height: 1.9;
 	list-style: none;
 }

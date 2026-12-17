@@ -1,7 +1,7 @@
 body.events-page {
 	min-height: 100vh;
 	background:
-		radial-gradient(ellipse at 50% -12%, rgba(0, 20, 204, 0.34), transparent 55%),
+		radial-gradient(ellipse at 50% -12%, rgba(22, 139, 255, 0.34), transparent 55%),
 		var(--background);
 }
 
@@ -40,13 +40,10 @@ body.events-page {
 
 .calendar-panel,
 .event-detail-card {
-	border: 1px solid rgba(255, 255, 255, 0.11);
-	border-radius: 20px;
-	background:
-		radial-gradient(ellipse at 50% 0, rgba(0, 207, 255, 0.06), transparent 50%),
-		linear-gradient(145deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015)),
-		rgba(21, 27, 43, 0.68);
-	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 36px rgba(0, 0, 0, 0.18);
+	border: 1px solid var(--line);
+	border-radius: 18px;
+	background: linear-gradient(145deg, var(--surface), var(--surface-dark));
+	box-shadow: var(--shadow);
 }
 
 .calendar-panel {
@@ -76,7 +73,7 @@ body.events-page {
 	border: 1px solid rgba(255, 255, 255, 0.14);
 	border-radius: 999px;
 	background: rgba(255, 255, 255, 0.04);
-	color: #cbd4e4;
+	color: #c3dcf5;
 	font: inherit;
 	font-size: 12px;
 	cursor: pointer;
@@ -87,8 +84,8 @@ body.events-page {
 }
 
 .calendar-views button[aria-pressed='true'] {
-	border-color: rgba(0, 207, 255, 0.45);
-	background: rgba(0, 207, 255, 0.12);
+	border-color: rgba(57, 197, 255, 0.45);
+	background: rgba(57, 197, 255, 0.12);
 	color: var(--accent);
 }
 
@@ -104,7 +101,7 @@ body.events-page {
 	padding: 10px 12px;
 	border: 1px solid rgba(255, 255, 255, 0.15);
 	border-radius: 10px;
-	background: #111827;
+	background: #0b2548;
 	color: var(--text);
 	font: inherit;
 	font-size: 12px;
@@ -163,9 +160,9 @@ body.events-page {
 .calendar-day {
 	min-height: 120px;
 	padding: 9px;
-	border: 1px solid rgba(255, 255, 255, 0.09);
+	border: 1px solid var(--line);
 	border-radius: 11px;
-	background: rgba(8, 11, 20, 0.35);
+	background: rgba(5, 21, 43, 0.35);
 }
 
 .calendar-day-outside {
@@ -174,7 +171,7 @@ body.events-page {
 
 .calendar-day h3 {
 	margin: 0 0 8px;
-	color: #cbd4e4;
+	color: #c3dcf5;
 	font-size: 11px;
 }
 
@@ -185,7 +182,7 @@ body.events-page {
 	padding: 6px 7px;
 	border-left: 2px solid var(--accent);
 	border-radius: 4px;
-	background: rgba(0, 207, 255, 0.09);
+	background: rgba(57, 197, 255, 0.09);
 	color: #d7faff;
 	font-size: 10px;
 	line-height: 1.4;
@@ -209,9 +206,9 @@ body.events-page {
 	display: grid;
 	gap: 10px;
 	padding: 16px;
-	border: 1px solid rgba(255, 255, 255, 0.09);
+	border: 1px solid var(--line);
 	border-radius: 14px;
-	background: rgba(8, 11, 20, 0.24);
+	background: rgba(5, 21, 43, 0.24);
 }
 
 .week-calendar-day > h3 {
@@ -229,9 +226,9 @@ body.events-page {
 	position: relative;
 	overflow: hidden;
 	padding: 17px;
-	border: 1px solid rgba(255, 255, 255, 0.1);
+	border: 1px solid var(--line);
 	border-radius: 14px;
-	background: rgba(8, 11, 20, 0.42);
+	background: rgba(5, 21, 43, 0.42);
 }
 
 .calendar-event-card .event-category,
@@ -240,9 +237,9 @@ body.events-page {
 	width: fit-content;
 	align-items: center;
 	padding: 6px 9px;
-	border: 1px solid rgba(0, 207, 255, 0.24);
+	border: 1px solid rgba(57, 197, 255, 0.24);
 	border-radius: 999px;
-	background: rgba(0, 207, 255, 0.08);
+	background: rgba(57, 197, 255, 0.08);
 	color: var(--accent);
 	font-size: 10px;
 	font-weight: 700;
@@ -255,7 +252,7 @@ body.events-page {
 }
 
 .calendar-event-card time {
-	color: #cbd4e4;
+	color: #c3dcf5;
 	font-size: 12px;
 }
 
@@ -287,18 +284,15 @@ body.events-page {
 .event-back-link {
 	display: inline-block;
 	margin-bottom: 15px;
-	color: #cbd4e4;
+	color: #c3dcf5;
 	font-size: 12px;
 }
 
 .event-detail-heading {
 	padding: clamp(20px, 4vw, 38px);
-	border: 1px solid rgba(255, 255, 255, 0.11);
-	border-radius: 20px;
-	background:
-		radial-gradient(ellipse at 50% 0, rgba(0, 207, 255, 0.09), transparent 54%),
-		linear-gradient(145deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015)),
-		rgba(21, 27, 43, 0.68);
+	border: 1px solid var(--line);
+	border-radius: 18px;
+	background: linear-gradient(145deg, var(--surface), var(--surface-dark));
 }
 
 .event-detail-heading h1 {
@@ -309,7 +303,7 @@ body.events-page {
 
 .event-description,
 .event-long-text {
-	color: #cbd4e4;
+	color: #c3dcf5;
 	font-size: 14px;
 	line-height: 1.8;
 	white-space: pre-wrap;
@@ -328,9 +322,9 @@ body.events-page {
 	display: inline-flex;
 	margin: 12px 0 0;
 	padding: 10px 14px;
-	border: 1px solid rgba(0, 207, 255, 0.25);
+	border: 1px solid rgba(57, 197, 255, 0.25);
 	border-radius: 999px;
-	background: rgba(0, 207, 255, 0.08);
+	background: rgba(57, 197, 255, 0.08);
 	color: var(--accent);
 	font-size: 12px;
 	font-weight: 700;
@@ -372,7 +366,7 @@ body.events-page {
 
 .event-detail-list dd {
 	margin: 0;
-	color: #e7edf7;
+	color: #f0f7ff;
 	overflow-wrap: anywhere;
 }
 

@@ -1,6 +1,6 @@
 body.map-page {
 	background:
-		radial-gradient(ellipse at 50% -12%, rgba(0, 20, 204, 0.38), transparent 55%),
+		radial-gradient(ellipse at 50% -12%, rgba(22, 139, 255, 0.38), transparent 55%),
 		var(--background);
 }
 
@@ -36,9 +36,9 @@ body.map-page {
 	position: relative;
 	min-height: min(72vh, 780px);
 	overflow: hidden;
-	border: 1px solid rgba(255, 255, 255, 0.13);
-	border-radius: 20px;
-	background: rgba(15, 20, 32, 0.9);
+	border: 1px solid var(--line);
+	border-radius: 18px;
+	background: rgba(11, 37, 72, 0.9);
 	box-shadow: 0 24px 70px rgba(0, 0, 0, 0.3);
 }
 
@@ -48,7 +48,7 @@ body.map-page {
 	height: min(72vh, 780px);
 	min-height: 560px;
 	border: 0;
-	background: #0c111b;
+	background: #071b36;
 }
 
 .map-frame[hidden],
@@ -95,17 +95,17 @@ body.map-page {
 	justify-content: center;
 	margin-top: 8px;
 	padding: 0 18px;
-	border: 1px solid rgba(0, 207, 255, 0.45);
-	border-radius: 999px;
-	background: rgba(0, 207, 255, 0.1);
-	color: var(--text);
+	border: 1px solid rgba(57, 197, 255, 0.45);
+	border-radius: 12px;
+	background: linear-gradient(135deg, var(--primary), #0870dc);
+	color: #ffffff;
 	font-size: 12px;
 	font-weight: 700;
 }
 
 .map-link:hover {
 	border-color: var(--accent);
-	background: rgba(0, 207, 255, 0.18);
+	background: linear-gradient(135deg, var(--accent), var(--primary));
 }
 
 .map-open-link {

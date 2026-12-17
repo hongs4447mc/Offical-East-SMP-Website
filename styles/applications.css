@@ -1,6 +1,6 @@
 body.applications-page {
 	background:
-		radial-gradient(ellipse at 50% -12%, rgba(0, 20, 204, 0.38), transparent 55%),
+		radial-gradient(ellipse at 50% -12%, rgba(22, 139, 255, 0.38), transparent 55%),
 		var(--background);
 }
 
@@ -39,13 +39,10 @@ body.applications-page {
 
 .application-card,
 .application-requirements {
-	border: 1px solid rgba(255, 255, 255, 0.12);
-	border-radius: 22px;
-	background:
-		radial-gradient(ellipse at 100% 0, rgba(0, 207, 255, 0.11), transparent 48%),
-		linear-gradient(145deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.018) 56%),
-		rgba(21, 27, 43, 0.62);
-	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.13), 0 12px 34px rgba(0, 0, 0, 0.16);
+	border: 1px solid var(--line);
+	border-radius: 18px;
+	background: linear-gradient(145deg, var(--surface), var(--surface-dark));
+	box-shadow: var(--shadow);
 }
 
 .application-card {
@@ -85,18 +82,19 @@ body.applications-page {
 	gap: 8px;
 	margin-top: auto;
 	padding: 11px 15px;
-	border: 1px solid rgba(0, 207, 255, 0.4);
-	border-radius: 999px;
-	background: rgba(0, 207, 255, 0.1);
+	border: 1px solid rgba(57, 197, 255, 0.4);
+	border-radius: 12px;
+	background: linear-gradient(135deg, var(--primary), #0870dc);
 	font-size: 12px;
 	font-weight: 700;
 	transition: transform 180ms ease, background 180ms ease, border-color 180ms ease;
+	color: #ffffff;
 }
 
 .application-link:hover {
 	transform: translateY(-2px);
-	border-color: rgba(0, 207, 255, 0.7);
-	background: rgba(0, 207, 255, 0.18);
+	border-color: rgba(57, 197, 255, 0.7);
+	background: linear-gradient(135deg, var(--accent), var(--primary));
 }
 
 .application-requirements {
@@ -108,7 +106,7 @@ body.applications-page {
 	gap: 12px;
 	margin: 18px 0 0;
 	padding-left: 20px;
-	color: #cbd4e4;
+	color: #c3dcf5;
 	font-size: 14px;
 	line-height: 1.7;
 }
@@ -128,4 +126,12 @@ body.applications-page {
 	.application-requirements {
 		padding: 22px;
 	}
+}
+.application-card {
+	transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.application-card:hover {
+	transform: translateY(-3px);
+	border-color: rgba(57, 197, 255, 0.5);
 }

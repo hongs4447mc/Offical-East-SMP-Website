@@ -12,10 +12,10 @@
 	overflow: hidden;
 	border: 1px solid rgba(255, 255, 255, 0.14);
 	border-radius: 50%;
-	background: linear-gradient(145deg, #2875ff, #1747d0);
+	background: linear-gradient(145deg, #168bff, #0870dc);
 	color: var(--text);
 	backdrop-filter: blur(24px) saturate(160%);
-	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 8px 26px rgba(0, 20, 204, 0.45);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 8px 26px rgba(22, 139, 255, 0.45);
 	transition: width 280ms ease, height 280ms ease, border-radius 280ms ease, background 280ms ease, box-shadow 280ms ease;
 }
 
@@ -23,7 +23,7 @@
 	width: 252px;
 	height: 324px;
 	border-radius: 12px;
-	background: linear-gradient(155deg, rgba(18, 27, 49, 0.9), rgba(8, 14, 30, 0.88));
+	background: linear-gradient(155deg, rgba(11, 37, 72, 0.9), rgba(5, 21, 43, 0.88));
 	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 38px rgba(0, 0, 0, 0.38);
 }
 
@@ -122,8 +122,8 @@
 }
 
 .server-status-dropdown[open] > summary:hover .status-summary-icon {
-	border-color: rgba(0, 207, 255, 0.48);
-	background: rgba(0, 207, 255, 0.12);
+	border-color: rgba(57, 197, 255, 0.48);
+	background: rgba(57, 197, 255, 0.12);
 	transform: rotate(90deg);
 }
 
